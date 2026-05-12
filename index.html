@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOL'S REGENT 11380 — Color Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --border: #e2ddd6;
+    --text: #1a1814;
+    --muted: #8a857c;
+    --accent: #2c5f2e;
+    --accent-light: #eef3ee;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-hover: 0 8px 32px rgba(0,0,0,0.13);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 32px 48px 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .header-left p {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #aaa;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .count-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 100px;
+    letter-spacing: 0.3px;
+  }
+
+  /* Search & Filter */
+  .toolbar {
+    padding: 20px 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 360px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  input[type="search"] {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+
+  .view-toggle {
+    display: flex;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .view-btn {
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+  }
+  .view-btn.active { background: var(--text); color: #fff; }
+
+  .sort-select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* Grid */
+  main {
+    padding: 32px 48px;
+  }
+  .no-results {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  #grid.list-view {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: box-shadow 0.22s, transform 0.22s;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+  .card-images {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #f0ede8;
+  }
+  .card-images img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card-images img.active { opacity: 1; }
+  .view-dots {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 2;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(0,0,0,0.15);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .dot.active { background: #fff; transform: scale(1.3); }
+  .card-info {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .card-code {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* List view card */
+  .list-view .card {
+    display: flex;
+    align-items: center;
+  }
+  .list-view .card-images {
+    width: 90px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 0;
+  }
+  .list-view .card-info {
+    padding: 12px 20px;
+    flex: 1;
+  }
+
+  /* Lightbox */
+  #lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(10,9,8,0.88);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+  }
+  #lightbox.open { display: flex; }
+  .lb-inner {
+    background: var(--surface);
+    border-radius: 16px;
+    max-width: 900px;
+    width: 95vw;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+    animation: lbIn 0.25s ease;
+  }
+  @keyframes lbIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .lb-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .lb-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .lb-code {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .lb-close {
+    background: var(--bg);
+    border: none;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    margin-left: auto;
+    font-size: 18px;
+    transition: background 0.15s;
+  }
+  .lb-close:hover { background: var(--border); }
+  .lb-body {
+    display: flex;
+    gap: 0;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+  }
+  .lb-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0ede8;
+    overflow: hidden;
+    position: relative;
+  }
+  .lb-main img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: opacity 0.25s;
+  }
+  .lb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.9);
+    border: none;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    font-size: 18px;
+    color: var(--text);
+    transition: background 0.15s;
+    z-index: 2;
+  }
+  .lb-nav:hover { background: #fff; }
+  .lb-prev { left: 10px; }
+  .lb-next { right: 10px; }
+  .lb-thumbs {
+    width: 110px;
+    flex-shrink: 0;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    background: var(--surface);
+  }
+  .lb-thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.2s, opacity 0.2s;
+    opacity: 0.65;
+  }
+  .lb-thumb:hover { opacity: 0.85; }
+  .lb-thumb.active { border-color: var(--accent); opacity: 1; }
+
+  /* Zoom */
+  .lb-main img {
+    cursor: zoom-in;
+  }
+  .lb-main.zoomed img {
+    cursor: zoom-out;
+    transform-origin: var(--ox, 50%) var(--oy, 50%);
+    transform: scale(2.5);
+    transition: transform 0.3s;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header, .toolbar, main { padding-left: 20px; padding-right: 20px; }
+    #grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .lb-thumbs { width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>SOL'S REGENT <span style="opacity:.5;font-weight:400">11380</span></h1>
+    <p>Classic unisex t-shirt — full color collection</p>
+  </div>
+  <div class="header-right">
+    <span class="count-badge" id="count-badge">47 colors</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="9" cy="9" r="6"/><path d="M15 15l3 3"/>
+    </svg>
+    <input type="search" id="search" placeholder="Search color…" autocomplete="off">
+  </div>
+  <select class="sort-select" id="sort">
+    <option value="code">Sort by code</option>
+    <option value="name">Sort by name</option>
+  </select>
+  <div class="view-toggle">
+    <button class="view-btn active" data-view="grid" title="Grid view">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
+        <rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+      </svg>
+    </button>
+    <button class="view-btn" data-view="list" title="List view">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <rect x="1" y="2" width="14" height="3" rx="1"/><rect x="1" y="7" width="14" height="3" rx="1"/>
+        <rect x="1" y="12" width="14" height="3" rx="1"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<main>
+  <div id="grid"></div>
+  <div id="no-results" class="no-results" style="display:none">No colors found.</div>
+</main>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <div class="lb-inner">
+    <div class="lb-header">
+      <div>
+        <div class="lb-title" id="lb-title"></div>
+        <div class="lb-code" id="lb-code"></div>
+      </div>
+      <button class="lb-close" id="lb-close">✕</button>
+    </div>
+    <div class="lb-body">
+      <div class="lb-main" id="lb-main">
+        <button class="lb-nav lb-prev" id="lb-prev">‹</button>
+        <img id="lb-img" src="" alt="">
+        <button class="lb-nav lb-next" id="lb-next">›</button>
+      </div>
+      <div class="lb-thumbs" id="lb-thumbs"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const grid = document.getElementById('grid');
+const searchEl = document.getElementById('search');
+const sortEl = document.getElementById('sort');
+const noResults = document.getElementById('no-results');
+const countBadge = document.getElementById('count-badge');
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lb-img');
+const lbTitle = document.getElementById('lb-title');
+const lbCode = document.getElementById('lb-code');
+const lbThumbs = document.getElementById('lb-thumbs');
+const lbMain = document.getElementById('lb-main');
+
+let currentData = [...tshirtData];
+let lbItem = null;
+let lbViewIdx = 0;
+let lbItemIdx = 0;
+const views = ['A', 'B', 'C'];
+
+function renderGrid() {
+  const q = searchEl.value.trim().toLowerCase();
+  const sort = sortEl.value;
+  let data = tshirtData.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.includes(q));
+  data.sort((a,b) => sort === 'name' ? a.name.localeCompare(b.name) : a.code.localeCompare(b.code));
+  currentData = data;
+
+  grid.innerHTML = '';
+  noResults.style.display = data.length === 0 ? 'block' : 'none';
+  countBadge.textContent = `${data.length} color${data.length !== 1 ? 's' : ''}`;
+
+  data.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.idx = idx;
+
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'card-images';
+
+    views.forEach((v, vi) => {
+      if (!item.images[v]) return;
+      const img = document.createElement('img');
+      img.src = item.images[v];
+      img.alt = `${item.name} view ${v}`;
+      if (vi === 0) img.classList.add('active');
+      imgWrap.appendChild(img);
+    });
+
+    const dotsEl = document.createElement('div');
+    dotsEl.className = 'view-dots';
+    const viewKeys = views.filter(v => item.images[v]);
+    viewKeys.forEach((v, vi) => {
+      const dot = document.createElement('span');
+      dot.className = 'dot' + (vi === 0 ? ' active' : '');
+      dot.addEventListener('click', e => {
+        e.stopPropagation();
+        const imgs = imgWrap.querySelectorAll('img');
+        imgs.forEach((img, i) => img.classList.toggle('active', i === vi));
+        dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === vi));
+      });
+      dotsEl.appendChild(dot);
+    });
+    if (viewKeys.length > 1) imgWrap.appendChild(dotsEl);
+
+    const info = document.createElement('div');
+    info.className = 'card-info';
+    info.innerHTML = `<span class="card-name">${item.name}</span><span class="card-code">${item.code}</span>`;
+
+    card.appendChild(imgWrap);
+    card.appendChild(info);
+    card.addEventListener('click', () => openLightbox(idx));
+    grid.appendChild(card);
+  });
+}
+
+// Lightbox
+function openLightbox(idx) {
+  lbItemIdx = idx;
+  lbViewIdx = 0;
+  lbItem = currentData[idx];
+  lbTitle.textContent = lbItem.name;
+  lbCode.textContent = `Code: ${lbItem.code}`;
+  renderLightbox();
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderLightbox() {
+  const viewKeys = views.filter(v => lbItem.images[v]);
+  lbImg.src = lbItem.images[viewKeys[lbViewIdx]];
+  lbImg.alt = `${lbItem.name} ${viewKeys[lbViewIdx]}`;
+
+  lbThumbs.innerHTML = '';
+  viewKeys.forEach((v, vi) => {
+    const th = document.createElement('img');
+    th.src = lbItem.images[v];
+    th.className = 'lb-thumb' + (vi === lbViewIdx ? ' active' : '');
+    th.alt = `View ${v}`;
+    th.addEventListener('click', () => { lbViewIdx = vi; renderLightbox(); });
+    lbThumbs.appendChild(th);
+  });
+
+  document.getElementById('lb-prev').style.display = currentData.length > 1 ? '' : 'none';
+  document.getElementById('lb-next').style.display = currentData.length > 1 ? '' : 'none';
+  lbMain.classList.remove('zoomed');
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+  lbMain.classList.remove('zoomed');
+}
+
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+
+document.getElementById('lb-prev').addEventListener('click', () => {
+  lbItemIdx = (lbItemIdx - 1 + currentData.length) % currentData.length;
+  lbItem = currentData[lbItemIdx];
+  lbViewIdx = 0;
+  lbTitle.textContent = lbItem.name;
+  lbCode.textContent = `Code: ${lbItem.code}`;
+  renderLightbox();
+});
+document.getElementById('lb-next').addEventListener('click', () => {
+  lbItemIdx = (lbItemIdx + 1) % currentData.length;
+  lbItem = currentData[lbItemIdx];
+  lbViewIdx = 0;
+  lbTitle.textContent = lbItem.name;
+  lbCode.textContent = `Code: ${lbItem.code}`;
+  renderLightbox();
+});
+
+// Zoom on click
+lbMain.addEventListener('click', e => {
+  if (e.target === lbImg) {
+    if (lbMain.classList.contains('zoomed')) {
+      lbMain.classList.remove('zoomed');
+    } else {
+      const rect = lbMain.getBoundingClientRect();
+      const ox = ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%';
+      const oy = ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%';
+      lbMain.style.setProperty('--ox', ox);
+      lbMain.style.setProperty('--oy', oy);
+      lbMain.classList.add('zoomed');
+    }
+  }
+});
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') document.getElementById('lb-next').click();
+  if (e.key === 'ArrowLeft') document.getElementById('lb-prev').click();
+});
+
+// View toggle
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    grid.classList.toggle('list-view', btn.dataset.view === 'list');
+  });
+});
+
+searchEl.addEventListener('input', renderGrid);
+sortEl.addEventListener('change', renderGrid);
+
+renderGrid();
+</script>
+</body>
+</html>
